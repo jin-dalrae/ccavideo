@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCA Video | BYOK Veo 3.1 + Imagen 4 Lab</title>
+    <meta name="description" content="Browser-native AI video and image synthesis powered by Google Veo 3.1 and Imagen 4. Bring your own Gemini API key.">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="dark-mode">
+    <div class="background-overlay"></div>
+
+    <header class="main-header">
+        <div class="logo">
+            <div class="logo-row">
+                <span class="pulse-dot"></span>
+                <h1>CCA VIDEO</h1>
+            </div>
+            <p>BROWSER-NATIVE VEO 3.1 + IMAGEN 4 LAB</p>
+        </div>
+        <div class="key-card glass small">
+            <div class="key-label">GEMINI API KEY (BYOK)</div>
+            <div class="key-row">
+                <input type="password" id="api-key" placeholder="Paste your key..." autocomplete="off">
+                <button class="icon-btn" id="toggle-key" title="Show/Hide">👁</button>
+                <button class="icon-btn" id="clear-key" title="Clear">✕</button>
+            </div>
+            <a class="key-hint" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">
+                Get a free key at aistudio.google.com →
+            </a>
+        </div>
+    </header>
+
+    <!-- ── Tab Bar ────────────────────────── -->
+    <nav class="tab-bar">
+        <button class="tab-btn active" data-tab="video">
+            <span class="tab-icon">🎬</span>
+            <span>Video (Veo 3.1)</span>
+        </button>
+        <button class="tab-btn" data-tab="image">
+            <span class="tab-icon">🖼</span>
+            <span>Image (Imagen 4)</span>
+        </button>
+    </nav>
+
+    <!-- ── VIDEO TAB ─────────────────────────────────────────── -->
+    <main class="dashboard-container tab-content" data-tab="video">
+
+        <section class="controls-panel glass">
+            <div class="panel-header">
+                <h2>Video Synthesis</h2>
+                <div class="status-indicator" id="video-status">Ready</div>
+            </div>
+
+            <!-- Reference image (i2v) -->
+            <div class="control-group">
+                <h3><span class="dot white"></span> Reference Image (optional, i2v)</h3>
+                <div class="image-slots">
+                    <div class="image-slot" id="video-slot" onclick="document.getElementById('video-file-input').click()">
+                        <span class="slot-plus">+</span>
+                        <span class="slot-label">Click or paste</span>
+                    </div>
+                </div>
+                <input type="file" id="video-file-input" hidden accept="image/*">
+                <p class="hint">Leave empty for text-to-video, or add one image for image-to-video.</p>
+            </div>
+
+            <div class="control-group">
+                <h3><span class="dot purple"></span> Motion Prompt</h3>
+                <textarea id="video-prompt" placeholder="A cinematic push-in on a neon cityscape at night, rain falling..."></textarea>
+            </div>
+
+            <div class="control-group">
+                <h3><span class="dot blue"></span> Generation</h3>
+                <div class="sub-controls">
+                    <select id="video-style">
+                        <option value="cinematic realism">Cinematic Realism</option>
+                        <option value="drone footage">Drone Footage</option>
+                        <option value="timelapse">Timelapse</option>
+                        <option value="anime">Anime</option>
+                        <option value="documentary">Documentary</option>
+                    </select>
+                    <select id="video-aspect">
+                        <option value="16:9">16:9 Landscape</option>
+                        <option value="9:16">9:16 Portrait</option>
+                    </select>
+                </div>
+                <div class="sub-controls">
+                    <select id="video-resolution">
+                        <option value="720p">720p (Draft, fastest)</option>
+                        <option value="1080p" selected>1080p (Final)</option>
+                    </select>
+                    <select id="video-format">
+                        <option value="mov" selected>MOV</option>
+                        <option value="mp4">MP4</option>
+                    </select>
+                </div>
+                <p class="hint" id="video-cost">💰 ~$6.00 (1080p × 8s). Paid via your Gemini key.</p>
+            </div>
+
+            <button class="synth-btn primary" id="btn-video" onclick="window.generateVideo()">
+                <span class="btn-label">⚡ Generate Video</span>
+            </button>
+            <p class="hint" style="margin-top: 0.6rem;">Step 1: generate a video. Step 2: review it. Step 3: enhance to 4K if you're happy with it.</p>
+        </section>
+
+        <section class="preview-panel glass">
+            <div class="panel-header">
+                <h2>Preview</h2>
+                <span class="save-hint">💾 Downloads to your device</span>
+            </div>
+
+            <div class="preview-box main-preview" id="video-preview">
+                <div class="placeholder-text">
+                    <div class="placeholder-title">Video Output</div>
+                    <div class="placeholder-sub">Veo 3.1 · BYOK · Runs in your browser</div>
+                </div>
+            </div>
+
+            <!-- Post-generation actions: download + enhance -->
+            <div class="action-row" id="video-action-row" style="display:none;">
+                <div class="download-meta">
+                    <div class="meta-title" id="video-meta-title">—</div>
+                    <div class="meta-sub" id="video-meta-sub">—</div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn download-btn" id="btn-video-download">⬇ Download</button>
+                    <button class="btn enhance-btn" id="btn-video-enhance">✨ Enhance to 4K</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ── IMAGE TAB ─────────────────────────────────────────── -->
+    <main class="dashboard-container tab-content" data-tab="image" style="display:none;">
+
+        <section class="controls-panel glass">
+            <div class="panel-header">
+                <h2>Image Synthesis</h2>
+                <div class="status-indicator" id="image-status">Ready</div>
+            </div>
+
+            <div class="control-group">
+                <h3><span class="dot purple"></span> Prompt</h3>
+                <textarea id="image-prompt" placeholder="A cinematic portrait of a cyberpunk samurai, neon rim lighting, volumetric fog, 35mm film..."></textarea>
+                <p class="hint">Describe the image. Leave empty if you're using references only.</p>
+            </div>
+
+            <div class="control-group">
+                <h3><span class="dot blue"></span> Options</h3>
+                <div class="sub-controls">
+                    <select id="image-aspect">
+                        <option value="16:9">16:9 Cinema</option>
+                        <option value="9:16">9:16 Portrait</option>
+                        <option value="1:1" selected>1:1 Square</option>
+                        <option value="4:3">4:3 Classic</option>
+                        <option value="3:4">3:4 Classic Portrait</option>
+                    </select>
+                    <select id="image-count">
+                        <option value="1" selected>1 image</option>
+                        <option value="2">2 images</option>
+                        <option value="3">3 images</option>
+                        <option value="4">4 images</option>
+                    </select>
+                </div>
+                <p class="hint">💰 ~$0.04 per image. Paid via your Gemini key.</p>
+            </div>
+
+            <button class="synth-btn primary" id="btn-image" onclick="window.generateImage()">
+                <span class="btn-label">⚡ Generate Image</span>
+            </button>
+        </section>
+
+        <section class="preview-panel glass">
+            <div class="panel-header">
+                <h2>Preview</h2>
+                <span class="save-hint">Click any image to download</span>
+            </div>
+
+            <div class="preview-box main-preview" id="image-preview">
+                <div class="placeholder-text">
+                    <div class="placeholder-title">Image Output</div>
+                    <div class="placeholder-sub">Imagen 4 · BYOK · Runs in your browser</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="console-log glass">
+        <div class="console-header">Console</div>
+        <div id="log-content">> CCA Video ready. Enter your Gemini API key to begin.</div>
+    </footer>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TD Synth | AI Media Laboratory</title>
+    <meta name="description" content="TD Synth: Professional AI media generation lab powered by Imagen 4, Veo 3.1, and Gemini Audio.">
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="dark-mode">
+    <div class="background-overlay"></div>
+    
+    <header class="main-header">
+        <div class="logo">
+            <div class="logo-row">
+                <span class="pulse-dot"></span>
+                <h1>TD SYNTH</h1>
+            </div>
+            <p>AI MEDIA SYNTHESIS LAB</p>
+        </div>
+        <div class="budget-card glass small">
+            <div class="budget-label">REMAINING BUDGET (EST)</div>
+            <div class="budget-value" id="budget-display">$294.00</div>
+            <div class="budget-expiry">Expires April 30</div>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        
+        <!-- Left Panel: Synthesis Controls -->
+        <section class="controls-panel glass">
+            <div class="panel-header">
+                <h2>Synthesis Controls</h2>
+                <div class="status-indicator" id="global-status">Ready</div>
+            </div>
+
+            <!-- ── REFERENCE ASSETS (Shared) ── -->
+            <div class="control-group" id="assets-group">
+                <h3><span class="dot white"></span> Reference Images (i2i / i2v)</h3>
+                <div class="image-slots">
+                    <div class="image-slot" id="slot-1" onclick="triggerUpload(1)" onpaste="handlePaste(event, 1)">
+                        <span class="slot-plus">+</span>
+                        <span class="slot-label">Slot 1</span>
+                    </div>
+                    <div class="image-slot" id="slot-2" onclick="triggerUpload(2)" onpaste="handlePaste(event, 2)">
+                        <span class="slot-plus">+</span>
+                        <span class="slot-label">Slot 2</span>
+                    </div>
+                    <div class="image-slot" id="slot-3" onclick="triggerUpload(3)" onpaste="handlePaste(event, 3)">
+                        <span class="slot-plus">+</span>
+                        <span class="slot-label">Slot 3</span>
+                    </div>
+                </div>
+                <input type="file" id="file-input" hidden accept="image/*">
+                <p class="hint">Paste image or click to upload. Supports up to 3 references.</p>
+            </div>
+
+            <!-- ── IMAGE (Imagen 4.0) ── -->
+            <div class="control-group" id="image-group">
+                <h3><span class="dot blue"></span> Cinematic Image (Imagen 4.0)</h3>
+                <input type="text" id="image-prompt" placeholder="Describe the image or leave empty for i2i...">
+                <div class="sub-controls">
+                    <select id="image-aspect">
+                        <option value="16:9">16:9 (Cinema)</option>
+                        <option value="9:16">9:16 (Portrait)</option>
+                        <option value="1:1">1:1 (Square)</option>
+                        <option value="4:3">4:3 (Classic)</option>
+                    </select>
+                    <button class="synth-btn" id="btn-image" onclick="generateImage()">
+                        <span class="btn-label">Generate Image</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── VIDEO (Veo 3.1) ── -->
+            <div class="control-group" id="video-group">
+                <h3><span class="dot purple"></span> Video Synthesis (Veo 3.1)</h3>
+                <input type="text" id="video-prompt" placeholder="Visual motion prompt...">
+                <div class="sub-controls">
+                    <select id="video-style">
+                        <option value="cinematic realism">Cinematic Realism</option>
+                        <option value="drone footage">Drone Footage</option>
+                        <option value="timelapse">Timelapse</option>
+                        <option value="anime">Anime</option>
+                    </select>
+                    <select id="video-aspect">
+                        <option value="16:9">16:9</option>
+                        <option value="9:16">9:16</option>
+                    </select>
+                </div>
+                <div class="sub-controls">
+                    <select id="video-duration">
+                        <option value="8">8 seconds</option>
+                        <option value="6">6 seconds</option>
+                        <option value="4">4 seconds</option>
+                    </select>
+                    <button class="synth-btn primary" id="btn-video" onclick="generateVideo('draft')">
+                        <span class="btn-label">Generate Draft (720p)</span>
+                    </button>
+                </div>
+                <button class="synth-btn final-btn" id="btn-video-final" onclick="generateVideo('final')" disabled>
+                    <span class="btn-label">🔒 Render Final (1080p)</span>
+                </button>
+                <p class="hint">⏳ Draft: 720p, 4-8s. Final: 1080p, always 8s (Veo limit). Unlock Safety Lock to enable Final.</p>
+            </div>
+
+            <!-- ── AUDIO (Vocal) ── -->
+            <div class="control-group" id="audio-group">
+                <h3><span class="dot green"></span> Vocal Synthesis (Chirp 3 HD)</h3>
+                <textarea id="tts-text" placeholder="Type your script here..."></textarea>
+                <div class="sub-controls range-row">
+                    <label>Speed:</label>
+                    <input type="range" id="tts-speed" min="0.5" max="2.0" step="0.1" value="1.0">
+                    <span id="speed-val">1.0x</span>
+                </div>
+                <div class="sub-controls">
+                    <div class="voice-row">
+                        <select id="voice-profile"></select>
+                        <button class="icon-btn" onclick="playVoiceSample()" title="Hear Sample">▶</button>
+                    </div>
+                    <button class="synth-btn" id="btn-audio" onclick="generateAudio()">
+                        <span class="btn-label">Generate Audio</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Panel: Preview Area -->
+        <section class="preview-panel glass">
+            <div class="panel-header">
+                <h2>Media Preview</h2>
+                <span class="save-hint">💾 Files saved to ~/Downloads</span>
+            </div>
+            
+            <div class="media-previews">
+                <div class="preview-box main-preview" id="image-preview">
+                    <span class="placeholder-text">Image Output</span>
+                </div>
+                <div class="preview-box main-preview" id="video-preview">
+                    <span class="placeholder-text">Video Output [Veo 3.1]</span>
+                </div>
+                <div class="preview-box" id="audio-preview">
+                    <span class="placeholder-text">Audio Player</span>
+                </div>
+            </div>
+
+            <div class="action-footer">
+                <button class="btn secondary" id="btn-safety" onclick="toggleSafetyLock(event)">🔒 Safety Lock: ON</button>
+                <div class="info-tag">4K RENDERS GATED</div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="console-log glass">
+        <div class="console-header">Console</div>
+        <div id="log-content">> TD Synth initialized. Awaiting commands...</div>
+    </footer>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
